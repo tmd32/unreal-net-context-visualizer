@@ -1,0 +1,8 @@
+.gradle/
+.kotlin/
+.intellijPlatform/
+build/
+engine/build/
+.idea/
+*.iml
+out/

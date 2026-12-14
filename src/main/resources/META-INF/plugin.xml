@@ -1,0 +1,54 @@
+<idea-plugin>
+    <id>com.uncv.unreal-net-context-visualizer</id>
+    <name>Unreal Net Context Visualizer</name>
+    <vendor>Unreal Net Context Visualizer</vendor>
+
+    <description><![CDATA[
+    Shows, next to Unreal Engine C++ code, the network execution context each function or block runs in:
+    <ul>
+      <li><b style="color:#2F6FDB">Server</b>, <b style="color:#23964A">Client</b>, <b style="color:#8A4FD8">Both</b> or Unknown</li>
+      <li>derived from <code>UFUNCTION(Server/Client/NetMulticast)</code> RPC implementations, RepNotify functions,
+          game-mode classes and <code>HasAuthority()</code> / <code>GetLocalRole()</code> / <code>GetNetMode()</code> conditions,
+          including negation, nesting and early returns</li>
+      <li>Gameplay Ability System: NetExecutionPolicy of ability classes (LocalPredicted, LocalOnly, ServerInitiated,
+          ServerOnly), ActivationMode-aware <code>HasAuthority(&amp;ActivationInfo)</code> branches and activation requests</li>
+      <li>Blueprint ability policies read from class default objects by an optional, read-only Unreal Editor extraction
+          (Tools &gt; Unreal Net Context &gt; Extract Blueprint GAS Policies); shown separately from the C++ analysis and
+          marked when outdated</li>
+      <li>contexts inferred through the call graph (low confidence, with the call sites as evidence), including
+          AbilityTask callbacks (WaitGameplayEvent, PlayMontageAndWait, WaitTargetData, WaitDelay, WaitInputPress/Release),
+          delegate callbacks traced to their Broadcast/Execute sites, and timer callbacks</li>
+      <li>a compact hover tooltip; click a marker for the full evidence, limits and undetermined factors</li>
+    </ul>
+    Bars are drawn as right-aligned gutter icons next to the folding and VCS columns, so they never overlap
+    VCS change markers, breakpoints or the error stripe. Results are static analysis, not runtime observation.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <editorFactoryListener implementation="com.uncv.ide.editor.NcvEditorFactoryListener"/>
+        <notificationGroup id="Unreal Net Context Visualizer" displayType="BALLOON"/>
+        <applicationConfigurable parentId="tools"
+                                 id="com.uncv.settings"
+                                 displayName="Unreal Net Context Visualizer"
+                                 instance="com.uncv.ide.settings.NcvConfigurable"/>
+    </extensions>
+
+    <actions>
+        <group id="com.uncv.actions" text="Unreal Net Context" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="com.uncv.toggle" class="com.uncv.ide.actions.ToggleNetContextAction"
+                    text="Show Net Context Bars" description="Show or hide network execution context bars in C++ editors"/>
+            <action id="com.uncv.showAtCaret" class="com.uncv.ide.actions.ShowNetContextAtCaretAction"
+                    text="Explain Net Context at Caret" description="Show the network context and evidence for the caret line">
+                <keyboard-shortcut keymap="$default" first-keystroke="control alt shift N"/>
+            </action>
+            <action id="com.uncv.rescan" class="com.uncv.ide.actions.RescanUnrealHeadersAction"
+                    text="Rescan Unreal Headers" description="Re-index RPC and RepNotify declarations of the Unreal project"/>
+            <action id="com.uncv.extractBlueprintPolicies" class="com.uncv.ide.actions.ExtractBlueprintPoliciesAction"
+                    text="Extract Blueprint GAS Policies (Unreal Editor)"
+                    description="Read NetExecutionPolicy and related defaults of Blueprint abilities with a read-only UnrealEditor-Cmd Python script"/>
+        </group>
+    </actions>
+</idea-plugin>
