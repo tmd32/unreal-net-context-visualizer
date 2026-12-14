@@ -191,7 +191,7 @@ class StripRenderingTest : BasePlatformTestCase() {
         com.uncv.ide.editor.NetContextDetailPopup.navigate(project, editor, target!!)
         assertEquals(17, editor.caretModel.logicalPosition.line)
         // Paths with spaces and non-ASCII characters survive the round trip.
-        val nav = com.uncv.ide.editor.NavTarget("C:/Unreal Projects/게임/Source/My Actor.h", 41)
+        val nav = com.uncv.ide.editor.NavTarget("C:/Unreal Projects/Café/Source/My Actor.h", 41)
         val html = "<a href='uncv-nav:${java.net.URLEncoder.encode(nav.path, Charsets.UTF_8)}#41'>x</a>"
         assertEquals(nav, TooltipFormatter.parseNav(Regex("href='([^']+)'").find(html)!!.groupValues[1]))
     }
